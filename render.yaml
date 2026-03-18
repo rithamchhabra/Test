@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: autonomous-ai-web-ide-api
+    runtime: node
+    region: oregon
+    buildCommand: npm install && npm run build -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - apps/server/**
+        - package.json
+        - package-lock.json
+    envVars:
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: WORKSPACE_ROOT
+        value: /var/data/workspace
+      - key: GEMINI_API_KEY
+        sync: false
+    disk:
+      name: workspace-data
+      mountPath: /var/data
+
+  - type: web
+    name: autonomous-ai-web-ide-web
+    runtime: node
+    region: oregon
+    buildCommand: npm install && npm run build -w web
+    startCommand: npm run start -w web
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - apps/web/**
+        - package.json
+        - package-lock.json
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        sync: false
